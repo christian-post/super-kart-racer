@@ -3,7 +3,6 @@
 
 features:
 - item that shoots in front of you
-- lightning effect when using the shrink item
 
 bugs:
 - 
@@ -12,5 +11,5 @@ refactor:
 - logging instead of print
 - unify visual effects (currently: speed lines and shrink)
 - POINTS_BY_POSITION into config.toml
-
+- save a list of time trial times instead of just one
 
