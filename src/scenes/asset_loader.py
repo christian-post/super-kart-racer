@@ -1,4 +1,5 @@
 from pathlib import Path
+import numpy as np
 import pygame as pg
 
 from src.scenes.scene import Scene
@@ -14,7 +15,10 @@ class AssetLoader(Scene):
             "fonts": Path(game.assets_folder, "fonts"),
             "backgrounds": Path(game.assets_folder, "backgrounds"),
             "portraits": Path(game.assets_folder, "portraits"),
+            "sounds": Path(game.assets_folder, "sounds"),
+            "music": Path(game.assets_folder, "music"),
         }
+        self.audio_extensions = (".wav", ".ogg")
 
         game.kart_names = []
 
@@ -81,11 +85,43 @@ class AssetLoader(Scene):
                 self.game.assets["fonts"][file.stem][size] = font
 
 
+    @staticmethod
+    def pitch_shift(sound, factor):
+        # resample: factor > 1 -> higher and shorter, < 1 -> lower and longer
+        samples = pg.sndarray.array(sound)
+        sample_count = len(samples)
+        indices = np.arange(0, sample_count - 1, float(factor)).astype(np.int32)
+        return pg.sndarray.make_sound(np.ascontiguousarray(samples[indices]))
+
+
+    def load_sounds(self):
+        pitch_levels = self.game.config["Audio.pitch_levels"]
+        for file in self.folders["sounds"].iterdir():
+            if file.suffix not in self.audio_extensions:
+                continue
+            sound = pg.mixer.Sound(file)
+            self.game.assets["sounds"][file.stem] = sound
+
+            if file.stem in pitch_levels:
+                self.game.assets["pitched_sounds"][file.stem] = [
+                    self.pitch_shift(sound, factor) for factor in pitch_levels[file.stem]]
+
+
+    def load_music(self):
+        if not self.folders["music"].exists():
+            return
+        for file in self.folders["music"].iterdir():
+            if file.suffix in self.audio_extensions:
+                self.game.assets["music"][file.stem] = file
+
+
     def startup(self):
         self.load_sprites()
         self.load_portraits()
         self.load_backgrounds()
         self.load_fonts()
+        self.load_sounds()
+        self.load_music()
 
         # TODO temporary stuff (should be handled dynamically)
         self.game.background = self.game.assets["backgrounds"]["cloudy_sky"]

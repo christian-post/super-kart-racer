@@ -14,6 +14,10 @@ class Game:
     def __init__(self):
         pg.init()
 
+        # sound settings
+        pg.mixer.set_reserved(1)
+        self.engine_channel = pg.mixer.Channel(0)  # engine sound
+
         # specify the directories for asset loading
         # TODO create a Loader scene
         base_dir = Path(__file__).parents[0]
@@ -50,7 +54,9 @@ class Game:
             "backgrounds": {},
             "portraits": {},
             "fonts": {},
-            # TODO music and sfx
+            "sounds": {},
+            "pitched_sounds": {},
+            "music": {},
         }  # gets populated by the AssetLoader scene
         # courses (tmx data) get loaded individually before each race
 
@@ -113,6 +119,36 @@ class Game:
         return self.course.in_killzone(pos) if self.course else False
 
 
+    # --- audio ---
+
+    def play_music(self, name, loops=-1, fade_ms=500):
+        pg.mixer.music.load(self.assets["music"][name])
+        pg.mixer.music.set_volume(self.config["Audio.music_volume"])
+        pg.mixer.music.play(loops, fade_ms=fade_ms)
+
+
+    def stop_music(self, fade_ms=500):
+        pg.mixer.music.fadeout(fade_ms)
+
+
+    def play_sfx(self, name, loops=0, pitch_index=None, channel=None):
+        # pitch_index selects a pre-computed pitch level, channel forces a specific channel
+        if pitch_index is None:
+            sound = self.assets["sounds"][name]
+        else:
+            sound = self.assets["pitched_sounds"][name][pitch_index]
+
+        if channel is None:
+            channel = sound.play(loops)
+        else:
+            channel.play(sound, loops)
+
+        # channel volume is reset on play, so set it afterwards
+        if channel is not None:
+            channel.set_volume(self.config["Audio.sfx_volume"])
+        return channel
+
+    
     def events(self):
         for event in pg.event.get():
             if event.type == pg.QUIT:

@@ -145,5 +145,11 @@ leave_height = 100
 bob_amplitude = 1.5         # world units
 bob_speed = 5.0             # rad/s
 
+[Audio]
+pitch_levels = {
+    engine-loop-1-normalized = [0.8, 1.0, 1.2, 1.4, 1.6]
+}
+engine_full_pitch_speed = 300   # TODO adjust based on game values
+
 [Debug]
 font_size = 16

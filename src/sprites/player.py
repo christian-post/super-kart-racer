@@ -44,12 +44,30 @@ class Player(Kart):
 
         self.item = None  # held item
         self.helicopter = None  # set while being carried back to the road
+        self.engine_sound = "engine-loop-1-normalized"
+        self.engine_level = None  # current pitch index, None = not playing
+
+
+    def update_engine_sound(self):
+        level_count = len(self.game.assets["pitched_sounds"][self.engine_sound])
+        speed_ratio = self.vel.length() / self.game.config["Audio.engine_full_pitch_speed"]
+        level = min(int(speed_ratio * level_count), level_count - 1)
+        if level != self.engine_level:
+            self.game.play_sfx(self.engine_sound, loops=-1, pitch_index=level,
+                               channel=self.game.engine_channel)
+            self.engine_level = level
+
+
+    def stop_engine_sound(self):
+        self.game.engine_channel.stop()
+        self.engine_level = None
         
     
     def update(self, dt):
         self.time_passed += dt
         self.update_effects(dt)
         self.update_sheet_animation(dt)
+        self.update_engine_sound()
         if "turbo" in self.effect_timers or "maxturbo" in self.effect_timers:
             self.emit_turbo_fire(dt)
         keys = pg.key.get_pressed()

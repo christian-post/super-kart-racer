@@ -9,3 +9,7 @@ fps = 60
 font_size = 8
 position_font_size = 24
 minimap_size = 36
+
+[Audio]
+music_volume = 0.6
+sfx_volume = 0.8

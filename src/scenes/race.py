@@ -124,6 +124,7 @@ class Race(Scene):
 
 
     def cleanup(self):
+        self.game.engine_channel.stop()
         self.game.all_sprites.empty()
         self.game.billboards.empty()
         self.game.started = False
@@ -195,6 +196,7 @@ class Race(Scene):
         ai_kart = AI_Kart(self.game, self.course.path_points, self.kart_name,
                                old_player.pos, old_player.angle)
         ai_kart.vel = old_player.vel.copy()
+        old_player.stop_engine_sound()
         old_player.kill()
         if self.standings:
             self.standings.replace_kart(old_player, ai_kart)
